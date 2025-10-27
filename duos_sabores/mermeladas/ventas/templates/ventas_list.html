@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+
+<h2>Ventas</h2>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-auto">
+    <label class="form-label">Desde</label>
+    <input type="date" name="desde" value="{{ desde }}" class="form-control">
+  </div>
+  <div class="col-auto">
+    <label class="form-label">Hasta</label>
+    <input type="date" name="hasta" value="{{ hasta }}" class="form-control">
+  </div>
+  <div class="col-auto align-self-end">
+    <button class="btn btn-primary">Filtrar</button>
+    <a class="btn btn-outline-secondary" href="{% url 'ventas_list' %}">Limpiar</a>
+  </div>
+</form>
+
+<table class="table table-striped align-middle">
+  <thead class="table-light">
+    <tr>
+      <th>Fecha</th>
+      <th>Cliente</th>
+      <th>Detalle</th>
+      <th class="text-end">Total</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for v in ventas %}
+    <tr>
+      <td>{{ v.fecha|date:"d-m-Y" }}</td>
+      <td>{{ v.cliente }}</td>
+      <td>
+        {% for it in v.items.all %}
+          <div>{{ it.producto.nombre }} × {{ it.cantidad }} — ${{ it.precio_unitario|intcomma }}</div>
+        {% empty %}
+          <em>Sin ítems</em>
+        {% endfor %}
+      </td>
+      <td class="text-end fw-semibold">${{ v.total_calc|default:0|intcomma }}</td>
+
+      <td class="text-nowrap">
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'venta_pdf' v.id %}" target="_blank" title="Ver PDF">PDF</a>
+        <a class="btn btn-sm btn-outline-danger" href="{% url 'venta_delete' v.id %}" title="Eliminar Venta">Eliminar</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="text-center"><em>Sin ventas</em></td></tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <th colspan="3" class="text-end">Total del período</th>
+      <th class="text-end h5">${{ total|intcomma }}</th>
+      <th></th>
+    </tr>
+  </tfoot>
+</table>
+
+{% endblock %}

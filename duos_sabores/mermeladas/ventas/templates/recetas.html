@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Recetas</h2>
+<div class="row row-cols-1 row-cols-md-2 g-3">
+  {% for r in recetas %}
+  <div class="col">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title">{{ r.get_sabor_display }}</h5>
+        <p class="card-text">{{ r.descripcion }}</p>
+        <ul>
+          <li>Por frasco 500 g: {{ r.fruta_kg_500 }} kg fruta, {{ r.azucar_kg_500 }} kg azúcar, {{ r.agua_l_500 }} L agua.</li>
+          <li>Por frasco 1 kg: {{ r.fruta_kg_1k }} kg fruta, {{ r.azucar_kg_1k }} kg azúcar, {{ r.agua_l_1k }} L agua.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

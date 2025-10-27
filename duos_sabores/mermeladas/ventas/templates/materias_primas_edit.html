@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-3">Editar Materia Prima (agregar/quitar)</h2>
+
+<div class="row g-3">
+  <!-- Existencias actuales -->
+  <div class="col-lg-6">
+    <div class="card card-body shadow-sm">
+      <h5 class="mb-3">Existencias actuales</h5>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item">Frascos 500 g: <strong>{{ mp.frascos_500|floatformat:0 }}</strong></li>
+        <li class="list-group-item">Frascos 1 kg: <strong>{{ mp.frascos_1k|floatformat:0 }}</strong></li>
+        <li class="list-group-item">Azúcar (kg): <strong>{{ mp.azucar_kg|floatformat:1 }}</strong></li>
+        <li class="list-group-item">Agua (L): <strong>{{ mp.agua_l|floatformat:1 }}</strong></li>
+        <li class="list-group-item">Frutilla (kg): <strong>{{ mp.fruta_frutilla_kg|floatformat:1 }}</strong></li>
+        <li class="list-group-item">Frambuesa (kg): <strong>{{ mp.fruta_frambuesa_kg|floatformat:1 }}</strong></li>
+        <li class="list-group-item">Mora (kg): <strong>{{ mp.fruta_mora_kg|floatformat:1 }}</strong></li>
+        <li class="list-group-item">Damasco (kg): <strong>{{ mp.fruta_damasco_kg|floatformat:1 }}</strong></li>
+        <li class="list-group-item">Arándano (kg): <strong>{{ mp.fruta_arandano_kg|floatformat:1 }}</strong></li>
+      </ul>
+      <a class="btn btn-outline-secondary mt-3" href="/materias-primas/">Volver a Materias Primas</a>
+    </div>
+  </div>
+
+  <!-- Formulario de ajustes -->
+  <div class="col-lg-6">
+    <div class="card card-body shadow-sm">
+      <h5 class="mb-3">Ajustes (usar valores positivos para agregar, negativos para quitar)</h5>
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-2">
+          <div class="col-md-6">{{ form.frascos_500_delta.label_tag }} {{ form.frascos_500_delta }}</div>
+          <div class="col-md-6">{{ form.frascos_1k_delta.label_tag }} {{ form.frascos_1k_delta }}</div>
+
+          <div class="col-md-6">{{ form.azucar_kg_delta.label_tag }} {{ form.azucar_kg_delta }}</div>
+          <div class="col-md-6">{{ form.agua_l_delta.label_tag }} {{ form.agua_l_delta }}</div>
+
+          <div class="col-md-6">{{ form.fruta_frutilla_kg_delta.label_tag }} {{ form.fruta_frutilla_kg_delta }}</div>
+          <div class="col-md-6">{{ form.fruta_frambuesa_kg_delta.label_tag }} {{ form.fruta_frambuesa_kg_delta }}</div>
+
+          <div class="col-md-6">{{ form.fruta_mora_kg_delta.label_tag }} {{ form.fruta_mora_kg_delta }}</div>
+          <div class="col-md-6">{{ form.fruta_damasco_kg_delta.label_tag }} {{ form.fruta_damasco_kg_delta }}</div>
+          <div class="col-md-6">{{ form.fruta_arandano_kg_delta.label_tag }} {{ form.fruta_arandano_kg_delta }}</div>
+        </div>
+
+        <div class="mt-3 d-flex gap-2 justify-content-end">
+          <button class="btn btn-success" type="submit">Guardar ajustes</button>
+          <a class="btn btn-outline-secondary" href="/materias-primas/">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

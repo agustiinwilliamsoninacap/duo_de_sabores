@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+
+<h2>Productos</h2>
+
+<table class="table table-striped table-hover align-middle">
+  <thead class="table-dark">
+    <tr>
+      <th>Producto</th>
+      <th>Formato</th>
+      <th>Sabor</th>
+      <th>Precio</th>
+      <th>Stock</th>
+      <th>Próx. caducidad</th>
+      <th>Lotes</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for p in productos %}
+    <tr>
+      <td>{{ p.nombre }}</td>
+      <td>{{ p.get_formato_display }}</td>
+      <td>{{ p.get_sabor_display }}</td>
+      <td>${{ p.precio_clp|intcomma }}</td>
+      <td>{{ p.stock }}</td>
+      <td>
+        {% if p.proxima_caducidad %}
+          {{ p.proxima_caducidad|date:"d-m-Y" }}
+        {% else %}
+          <em>Sin lotes</em>
+        {% endif %}
+      </td>
+      <td>
+        {% for lote in p.lotes.all %}
+          <div>
+            {{ lote.cantidad }} u. — vence {{ lote.fecha_caducidad|date:"d-m-Y" }}
+          </div>
+        {% empty %}
+          <em>—</em>
+        {% endfor %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

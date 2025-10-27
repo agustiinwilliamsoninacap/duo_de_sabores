@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+
+<h2 class="mb-3">Materias Primas</h2>
+
+<div class="row g-3">
+  <!-- Existencias actuales -->
+  <div class="col-lg-6">
+    <div class="card card-body shadow-sm">
+      <h5 class="mb-3">Existencias actuales</h5>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item">Frascos 500 g: <strong>{{ mp.frascos_500|floatformat:0 }}</strong></li>
+        <li class="list-group-item">Frascos 1 kg: <strong>{{ mp.frascos_1k|floatformat:0 }}</strong></li>
+        <li class="list-group-item">Azúcar (kg): <strong>{{ mp.azucar_kg|floatformat:1 }}</strong></li>
+        <li class="list-group-item">Agua (L): <strong>{{ mp.agua_l|floatformat:1 }}</strong></li>
+        <li class="list-group-item">Frutilla (kg): <strong>{{ mp.fruta_frutilla_kg|floatformat:1 }}</strong></li>
+        <li class="list-group-item">Frambuesa (kg): <strong>{{ mp.fruta_frambuesa_kg|floatformat:1 }}</strong></li>
+        <li class="list-group-item">Mora (kg): <strong>{{ mp.fruta_mora_kg|floatformat:1 }}</strong></li>
+        <li class="list-group-item">Damasco (kg): <strong>{{ mp.fruta_damasco_kg|floatformat:1 }}</strong></li>
+        <li class="list-group-item">Arándano (kg): <strong>{{ mp.fruta_arandano_kg|floatformat:1 }}</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Calcular producción posible -->
+  <div class="col-lg-6">
+    <div class="card card-body shadow-sm">
+      <h5 class="mb-3">Calcular producción posible</h5>
+      <form method="post" action="/materias-primas/calcular/">
+        {% csrf_token %}
+        <table class="table table-bordered align-middle text-center">
+          <thead class="table-light">
+            <tr>
+              <th>Sabor</th>
+              <th>500 g (máx)</th>
+              <th>1 kg (máx)</th>
+              <th>Producir</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for sabor, r in rend.items %}
+            <tr>
+              <td><strong>{{ sabor|title }}</strong></td>
+              <td>{{ r.producibles_500|floatformat:0 }}</td>
+              <td>{{ r.producibles_1k|floatformat:0 }}</td>
+              <td>
+                <div class="d-flex gap-1 justify-content-center">
+                  <!-- Input seguro para 500g -->
+                  <input type="number" min="0" step="1" inputmode="numeric" pattern="\d*"
+                         class="form-control form-control-sm text-center"
+                         style="max-width:110px"
+                         name="{{ sabor }}_500" value="0">
+
+                  <!-- Input seguro para 1kg -->
+                  <input type="number" min="0" step="1" inputmode="numeric" pattern="\d*"
+                         class="form-control form-control-sm text-center"
+                         style="max-width:110px"
+                         name="{{ sabor }}_1k" value="0">
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="text-end mt-3">
+          <button class="btn btn-success">Agregar al inventario</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

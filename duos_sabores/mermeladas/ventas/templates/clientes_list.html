@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center">
+  <h2>Clientes</h2>
+  <a class="btn btn-primary" href="/clientes/nuevo/">Nuevo</a>
+</div>
+<table class="table table-striped">
+  <thead><tr><th>Nombre</th><th>Teléfono</th><th>Email</th><th></th></tr></thead>
+  <tbody>
+  {% for c in clientes %}
+    <tr>
+      <td>{{ c.nombre }}</td>
+      <td>{{ c.telefono }}</td>
+      <td>{{ c.email }}</td>
+      <td><a class="btn btn-sm btn-outline-secondary" href="/clientes/{{c.id}}/editar/">Editar</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

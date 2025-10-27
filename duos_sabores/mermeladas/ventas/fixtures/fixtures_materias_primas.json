@@ -1,0 +1,15 @@
+
+[
+  {"model":"ventas.materiasprimas","pk":1,
+   "fields":{
+     "frascos_500":0,
+     "frascos_1k":0,
+     "azucar_kg":0,
+     "agua_l":0,
+     "fruta_frutilla_kg":0,
+     "fruta_frambuesa_kg":0,
+     "fruta_mora_kg":0,
+     "fruta_damasco_kg":0,
+     "fruta_arandano_kg":0
+   }}
+]

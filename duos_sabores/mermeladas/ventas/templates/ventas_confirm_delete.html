@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+  <h2>Confirmar eliminación</h2>
+  <hr>
+
+  <div class="alert alert-danger">
+    <h5>¿Estás seguro de que deseas eliminar esta venta?</h5>
+
+    <ul>
+      <li><strong>ID Venta:</strong> {{ venta.id }}</li>
+      <li><strong>Fecha:</strong> {{ venta.fecha|date:"d-m-Y" }}</li>
+      <li><strong>Cliente:</strong> {{ venta.cliente|default:"N/A" }}</li>
+      <li><strong>Total:</strong> ${{ venta.total|intcomma }}</li>
+    </ul>
+
+    <p class.fw-bold><strong>¡IMPORTANTE!</strong> Esta acción repondrá el stock de los siguientes productos al inventario:</p>
+    <ul>
+      {% for item in venta.items.all %}
+        <li>{{ item.cantidad }} x {{ item.producto.nombre }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <a href="{% url 'ventas_list' %}" class="btn btn-secondary">Cancelar</a>
+    <button type="submit" class="btn btn-danger">Sí, eliminar y reponer stock</button>
+  </form>
+{% endblock %}

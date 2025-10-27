@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Cliente</h2>
+<form method="post" class="card card-body">{% csrf_token %}
+  {{ form.as_p }}
+  <div class="mt-2">
+    <button class="btn btn-success">Guardar</button>
+    <a class="btn btn-outline-secondary" href="/clientes/">Volver</a>
+  </div>
+</form>
+{% endblock %}

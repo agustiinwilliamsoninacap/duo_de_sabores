@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="p-5 mb-4 bg-primary text-white rounded-3 shadow">
+  <div class="container-fluid py-3">
+    <h1 class="display-4 fw-bold">Bienvenido a Duo Sabores</h1>
+    <p class="col-md-8 fs-4">
+      Sistema de gestión de inventario, ventas y producción.
+    </p>
+    <a href="/ventas/nueva/" class="btn btn-outline-light btn-lg" type="button">Registrar Venta</a>
+  </div>
+</div>
+
+<div class="row align-items-md-stretch">
+  <div class="col-md-6 mb-3">
+    <div class="h-100 p-5 text-bg-dark rounded-3 shadow-sm">
+      <h2>Productos</h2>
+      <p>Revisa el inventario actual, stock por lotes y fechas de caducidad.</p>
+      <a href="/productos/" class="btn btn-outline-light">Ver Productos</a>
+    </div>
+  </div>
+  <div class="col-md-6 mb-3">
+    <div class="h-100 p-5 bg-light border rounded-3 shadow-sm">
+      <h2>Ventas</h2>
+      <p>Consulta el historial de ventas, filtra por fechas y genera reportes PDF.</p>
+      <a href="/ventas/" class="btn btn-outline-secondary">Ver Ventas</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

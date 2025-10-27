@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block content %}
+
+<h2>Nueva venta</h2>
+
+<form method="post" id="venta-form">
+  {% csrf_token %}
+
+  <div class="card card-body shadow-sm mb-3">
+    <h5>Datos de la venta</h5>
+    <div class="row g-2">
+      <div class="col-md-6">
+        {{ vform.cliente.label_tag }} {{ vform.cliente }}
+      </div>
+      <div class="col-md-3">
+        {{ vform.fecha.label_tag }} {{ vform.fecha }}
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-body shadow-sm">
+    <h5>Productos</h5>
+    {{ formset.management_form }}
+
+    <table class="table align-middle" id="items-table">
+      <thead class="table-light">
+        <tr>
+          <th style="width:45%">Producto</th>
+          <th style="width:12%">Stock</th>
+          <th style="width:18%">Precio unit.</th>
+          <th style="width:15%">Cantidad</th>
+          <th style="width:15%">Subtotal</th>
+          <th style="width:5%"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {# Las filas se agregan con JavaScript #}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="6">
+            <button type="button" class="btn btn-outline-primary" id="add-item">Agregar producto</button>
+          </td>
+        </tr>
+        <tr>
+          <th colspan="4" class="text-end">Total</th>
+          <th class="text-end h5" id="total-cell">$0</th>
+          <th></th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="mt-3 text-end">
+    <button class="btn btn-success btn-lg" type="submit">Guardar venta</button>
+  </div>
+</form>
+
+{# ----- Catálogo en JSON seguro (Ahora sí recibirá datos desde la vista) ----- #}
+<script id="productos-data" type="application/json">
+  {{ productos|safe }}
+</script>
+
+<script>
+(function() {
+  const prefix = "{{ prefix }}"; // "items"
+  const mgTotal   = document.querySelector('input[name$="TOTAL_FORMS"]');
+  const mgInitial = document.querySelector('input[name$="INITIAL_FORMS"]');
+
+  // Lee catálogo (Ahora sí debería funcionar)
+  let CATALOG = [];
+  try { CATALOG = JSON.parse(document.getElementById('productos-data').textContent); } catch(e) { CATALOG = []; }
+
+  const money = (n) => '$' + (Number(n||0)).toLocaleString('es-CL');
+
+  function buildSelect(name, id) {
+    const sel = document.createElement('select');
+    sel.name = name; sel.id = id; sel.className = 'form-select item-producto';
+    const blank = document.createElement('option'); blank.value = ''; blank.textContent = '---------';
+    sel.appendChild(blank);
+
+    // El catálogo ahora tendrá datos
+    CATALOG.forEach(p => {
+      const o = document.createElement('option');
+      o.value = p.id;
+      o.textContent = `${p.nombre} — stock ${p.stock} — $${Number(p.precio_clp).toLocaleString('es-CL')}`;
+      o.dataset.stock = p.stock;
+      o.dataset.price = p.precio_clp;
+      sel.appendChild(o);
+    });
+    return sel;
+  }
+
+  function buildQty(name, id) {
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.name = name;
+    input.id = id;
+    input.className = 'form-control item-cantidad';
+    input.value = 1;
+    input.min = 1;
+    return input;
+  }
+
+  function updateRow(row) {
+    const select = row.querySelector('select');
+    const qty = row.querySelector('input[type="number"]');
+    const cStock = row.querySelector('.item-stock');
+    const cPrecio = row.querySelector('.item-precio');
+    const cSub = row.querySelector('.item-subtotal');
+
+    let stock = 0, price = 0;
+    if (select && select.value) {
+      const opt = select.options[select.selectedIndex];
+      stock = parseInt(opt.dataset.stock || '0', 10);
+      price = parseInt(opt.dataset.price || '0', 10);
+    }
+
+    qty.max = stock > 0 ? stock : 0;
+    let q = parseInt(qty.value || '1', 10);
+    if (!q || q < 1) q = 1;
+    if (stock && q > stock) q = stock;
+    qty.value = q;
+
+    cStock.textContent = stock ? stock : '—';
+    cPrecio.textContent = price ? money(price) : '—';
+    cSub.textContent = price ? money(price * q) : '—';
+  }
+
+  function recalcTotal() {
+    let total = 0;
+    document.querySelectorAll('.item-row .item-subtotal').forEach(sub => {
+      const raw = (sub.textContent || '').trim();
+      if (!raw || raw === '—') return;
+      const val = raw.replace(/[^0-9]/g, '');
+      total += parseInt(val || '0', 10);
+    });
+    document.getElementById('total-cell').textContent = money(total);
+  }
+
+  function wireRow(row) {
+    updateRow(row); recalcTotal();
+    const select = row.querySelector('select');
+    const qty = row.querySelector('input[type="number"]');
+    const btnDel = row.querySelector('.btn-remove');
+
+    if (select) select.addEventListener('change', () => { updateRow(row); recalcTotal(); });
+    if (qty) qty.addEventListener('input', () => { updateRow(row); recalcTotal(); });
+    if (btnDel) btnDel.addEventListener('click', () => {
+      // No borra la fila si es la única que queda (para evitar formsets vacíos)
+      const rowCount = document.querySelectorAll('#items-table tbody .item-row').length;
+      if (rowCount <= 1) {
+          // Opcional: limpiar la fila en lugar de borrarla
+          select.value = "";
+          qty.value = 1;
+          updateRow(row);
+          recalcTotal();
+          return;
+      }
+
+      row.remove();
+      // No necesitamos tocar mgTotal en este setup, el renumbering se encarga
+      renumberForms();
+      recalcTotal();
+    });
+  }
+
+  function renumberForms() {
+    const rows = document.querySelectorAll('#items-table tbody .item-row');
+    // Actualiza el TOTAL_FORMS
+    mgTotal.value = rows.length;
+
+    rows.forEach((row, idx) => {
+      row.querySelectorAll('input, select').forEach(el => {
+        // Renombra name e id para que coincidan con el formset
+        if (el.name)    el.name    = el.name.replace(new RegExp(`${prefix}-\\d+-`), `${prefix}-${idx}-`);
+        if (el.id)      el.id      = el.id.replace(new RegExp(`${prefix}-\\d+-`), `${prefix}-${idx}-`);
+      });
+      // Renombra el 'for' de los labels (si los tuvieras)
+      row.querySelectorAll('label').forEach(el => {
+        if (el.htmlFor) el.htmlFor = el.htmlFor.replace(new RegExp(`${prefix}-\\d+-`), `${prefix}-${idx}-`);
+      });
+    });
+  }
+
+  document.getElementById('add-item').addEventListener('click', () => {
+    // Usa el valor actual de TOTAL_FORMS como el nuevo índice
+    const idx = parseInt(mgTotal.value, 10);
+    const tbody = document.querySelector('#items-table tbody');
+
+    const tr = document.createElement('tr');
+    tr.className = 'item-row';
+    const sel = buildSelect(`${prefix}-${idx}-producto`, `id_${prefix}-${idx}-producto`);
+    const qty = buildQty(`${prefix}-${idx}-cantidad`, `id_${prefix}-${idx}-cantidad`);
+
+    tr.innerHTML = `
+      <td></td>
+      <td class="item-stock text-center">—</td>
+      <td class="item-precio text-end">—</td>
+      <td style="max-width:140px"></td>
+      <td class="item-subtotal text-end fw-semibold">—</td>
+      <td class="text-center align-middle">
+        <input type="checkbox" name="${prefix}-${idx}-DELETE" id="id_${prefix}-${idx}-DELETE" class="d-none btn-remove-flag">
+        <button type="button" class="btn btn-sm btn-outline-danger btn-remove">×</button>
+      </td>
+    `;
+    tr.children[0].appendChild(sel);
+    tr.children[3].appendChild(qty);
+
+    tbody.appendChild(tr);
+    // Incrementa TOTAL_FORMS
+    mgTotal.value = idx + 1;
+
+    wireRow(tr);
+  });
+
+  // --- CAMBIO HECHO AQUÍ ---
+  // Descomentamos la línea para que la página cargue con una fila lista
+  document.getElementById('add-item').click();
+
+  // Validación simple previo a submit
+  document.getElementById('venta-form').addEventListener('submit', (e) => {
+    let ok = true;
+    let rowCount = 0;
+    document.querySelectorAll('.item-row').forEach(row => {
+      rowCount++;
+      const select = row.querySelector('select');
+      const qty = row.querySelector('input[type="number"]');
+      const stockEl = row.querySelector('.item-stock');
+      const stock = stockEl ? parseInt((stockEl.textContent || '0'), 10) : 999;
+      const q = parseInt(qty.value || '0', 10);
+
+      // Valida solo si la fila no está marcada para borrar
+      const deleteFlag = row.querySelector('.btn-remove-flag');
+      if (deleteFlag && deleteFlag.checked) {
+          return;
+      }
+
+      if (!select.value) ok = false; // No seleccionó producto
+      if (!q || q < 1) ok = false; // Cantidad inválida
+      if (stock > 0 && q > stock) ok = false; // Más que el stock
+    });
+
+    if (rowCount === 0) ok = false; // No puede enviar sin filas
+
+    if (!ok) {
+        e.preventDefault();
+        alert('Revisa que todos los productos tengan cantidad válida y stock suficiente.');
+    }
+  });
+})();
+</script>
+
+{% endblock %}

@@ -1,0 +1,18 @@
+[
+  {"model":"ventas.producto","pk":1,"fields":{"nombre":"Mermelada de Frutilla","sabor":"frutilla","formato":"500g","precio_clp":4500,"stock":""}},
+  {"model":"ventas.producto","pk":2,"fields":{"nombre":"Mermelada de Frutilla","sabor":"frutilla","formato":"1kg","precio_clp":7900,"stock":""}},
+  {"model":"ventas.producto","pk":3,"fields":{"nombre":"Mermelada de Frambuesa","sabor":"frambuesa","formato":"500g","precio_clp":4650,"stock":""}},
+  {"model":"ventas.producto","pk":4,"fields":{"nombre":"Mermelada de Frambuesa","sabor":"frambuesa","formato":"1kg","precio_clp":8200,"stock":""}},
+  {"model":"ventas.producto","pk":5,"fields":{"nombre":"Mermelada de Mora","sabor":"mora","formato":"500g","precio_clp":4550,"stock":""}},
+  {"model":"ventas.producto","pk":6,"fields":{"nombre":"Mermelada de Mora","sabor":"mora","formato":"1kg","precio_clp":8100,"stock":""}},
+  {"model":"ventas.producto","pk":7,"fields":{"nombre":"Mermelada de Damasco","sabor":"damasco","formato":"500g","precio_clp":4350,"stock":""}},
+  {"model":"ventas.producto","pk":8,"fields":{"nombre":"Mermelada de Damasco","sabor":"damasco","formato":"1kg","precio_clp":7800,"stock":""}},
+  {"model":"ventas.producto","pk":9,"fields":{"nombre":"Mermelada de Arándano","sabor":"arandano","formato":"500g","precio_clp":4750,"stock":""}},
+  {"model":"ventas.producto","pk":10,"fields":{"nombre":"Mermelada de Arándano","sabor":"arandano","formato":"1kg","precio_clp":8600,"stock":""}},
+
+  {"model":"ventas.receta","pk":1,"fields":{"sabor":"frutilla","descripcion":"Frutillas maduras, cocción lenta para conservar trozos.","fruta_kg_500":0.35,"azucar_kg_500":0.15,"agua_l_500":0.05,"fruta_kg_1k":0.7,"azucar_kg_1k":0.3,"agua_l_1k":0.1}},
+  {"model":"ventas.receta","pk":2,"fields":{"sabor":"frambuesa","descripcion":"Frambuesa intensa con pectina natural.","fruta_kg_500":0.33,"azucar_kg_500":0.17,"agua_l_500":0.05,"fruta_kg_1k":0.66,"azucar_kg_1k":0.34,"agua_l_1k":0.1}},
+  {"model":"ventas.receta","pk":3,"fields":{"sabor":"mora","descripcion":"Mora con maceración previa para realzar aroma.","fruta_kg_500":0.34,"azucar_kg_500":0.16,"agua_l_500":0.05,"fruta_kg_1k":0.68,"azucar_kg_1k":0.32,"agua_l_1k":0.1}},
+  {"model":"ventas.receta","pk":4,"fields":{"sabor":"damasco","descripcion":"Damasco con toque cítrico para balancear dulzor.","fruta_kg_500":0.32,"azucar_kg_500":0.18,"agua_l_500":0.05,"fruta_kg_1k":0.64,"azucar_kg_1k":0.36,"agua_l_1k":0.1}},
+  {"model":"ventas.receta","pk":5,"fields":{"sabor":"arandano","descripcion":"Arándano azul con notas ácidas sutiles.","fruta_kg_500":0.36,"azucar_kg_500":0.14,"agua_l_500":0.05,"fruta_kg_1k":0.72,"azucar_kg_1k":0.28,"agua_l_1k":0.1}}
+]
